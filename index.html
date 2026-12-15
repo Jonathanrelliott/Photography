@@ -1,15 +1,246 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>EditGenlx - Redirecting…</title>
-  <link rel="canonical" href="https://editgenlx.com/">
-  <meta http-equiv="refresh" content="0; url=https://editgenlx.com/">
-  <meta name="robots" content="noindex">
-  <script>window.location.replace("https://editgenlx.com/");</script>
-</head>
-<body>
-  <p>This site has moved to <a href="https://editgenlx.com/">editgenlx.com</a>.</p>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <!-- The body face and the hero title face are on screen at first paint;
+         fetching them up front keeps the fallback-to-real-font swap brief. -->
+    <link rel="preload" href="/fonts/CaveatBrush.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/RubikDistressed.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Keyword-led rather than brand-led: nobody searches "EditGenlx", so the
+         part of the title that has to survive truncation in a result list is
+         "Sports Photographer in West Bend, WI". Keep in sync with the Home
+         route's useSEO call in src/App.jsx — that one wins once the app mounts,
+         and the two disagreeing is a bug a crawler can see. -->
+    <title>Sports Photographer in West Bend, WI | EditGenlx</title>
+    <meta name="description" content="Sports and event photographer in West Bend, WI. Youth, high school, and travel-team action photography across Milwaukee, Waukesha, and Washington County. From $50." />
+    <link rel="canonical" href="https://editgenlx.com/" />
+    <meta name="robots" content="index, follow" />
+
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-W0GL5EC16R"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+
+      gtag('config', 'G-W0GL5EC16R');
+    </script>
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="EditGenlx" />
+    <meta property="og:title" content="Sports Photographer in West Bend, WI | EditGenlx" />
+    <meta property="og:description" content="Sports and event photographer in West Bend, WI. Youth, high school, and travel-team action photography across Milwaukee, Waukesha, and Washington County. From $50." />
+    <meta property="og:image" content="https://editgenlx.com/logo.png" />
+    <meta property="og:image:width" content="256" />
+    <meta property="og:image:height" content="256" />
+    <meta property="og:image:alt" content="EditGenlx logo" />
+    <meta property="og:url" content="https://editgenlx.com" />
+
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Sports Photographer in West Bend, WI | EditGenlx" />
+    <meta name="twitter:description" content="Sports and event photographer in West Bend, WI. Youth, high school, and travel-team action photography across Milwaukee, Waukesha, and Washington County. From $50." />
+    <meta name="twitter:image" content="https://editgenlx.com/logo.png" />
+    <meta name="twitter:image:alt" content="EditGenlx logo" />
+
+    <!-- The sitewide business entity (ProfessionalService) below mirrors
+         src/lib/localSeo.js and src/lib/pricing.js. Update it when packages,
+         counties or services change.
+
+         Page-specific schema is emitted per route instead. FAQPage and HowTo
+         used to sit here as static blocks, which meant every URL in the SPA
+         served a FAQPage — including /faq and the landing pages, which emit
+         their own. Two FAQPage blocks on one URL is a conflict, not twice the
+         signal. -->
+    <!-- Scoped styles for the no-JavaScript home content below. Tailwind's
+         preflight strips heading/list defaults, and the app's dark background
+         is applied by React, so both are restated here for the static page. -->
+    <style>
+      body { background-color: #0a0e1f; }
+      .nojs-home { max-width: 46rem; margin: 0 auto; padding: 5rem 1.25rem 4rem; color: #cbd5e1; font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; font-size: 0.95rem; line-height: 1.7; }
+      .nojs-home h1 { font-size: 1.875rem; font-weight: 800; color: #6cc255; letter-spacing: 0.02em; margin: 0.25rem 0 1rem; }
+      .nojs-home h2 { font-size: 1.125rem; font-weight: 700; color: #ffffff; margin: 2rem 0 0.5rem; }
+      .nojs-home h3 { font-size: 0.95rem; font-weight: 700; color: #e2e8f0; margin: 1.4rem 0 0.35rem; }
+      .nojs-home p { margin: 0 0 1rem; }
+      .nojs-home ol, .nojs-home ul { margin: 0 0 1rem; padding-left: 1.25rem; }
+      .nojs-home li { margin-bottom: 0.5rem; }
+      .nojs-home strong { color: #e2e8f0; font-weight: 700; }
+      .nojs-home a { color: #6cc255; }
+      .nojs-eyebrow { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; color: #94a3b8; }
+      .nojs-lede { font-size: 1.05rem; color: #e2e8f0; }
+      .nojs-links { margin-top: 2rem; font-size: 0.8rem; }
+      .nojs-home a.nojs-brand { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 2rem; text-decoration: none; font-size: 1.125rem; font-weight: 700; color: #ffffff; }
+      .nojs-home a.nojs-brand img { width: 2.25rem; height: 2.25rem; object-fit: contain; }
+      .nojs-home a.nojs-brand b { color: #6cc255; }
+      .app-splash { display: flex; align-items: center; justify-content: center; min-height: 100vh; }
+      .app-splash img { width: 2.75rem; height: 2.75rem; object-fit: contain; opacity: 0.55; animation: app-splash-pulse 1.4s ease-in-out infinite; }
+      @keyframes app-splash-pulse { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.7; } }
+      @media (prefers-reduced-motion: reduce) { .app-splash img { animation: none; opacity: 0.5; } }
+    </style>
+      <script type="application/ld+json">{"@context":"https://schema.org","@type":"ProfessionalService","@id":"https://editgenlx.com/#business","name":"EditGenlx","alternateName":"EditGenlx Sports Photography","url":"https://editgenlx.com","image":"https://editgenlx.com/logo.png","logo":{"@type":"ImageObject","url":"https://editgenlx.com/logo.png","width":256,"height":256},"description":"One-person sports and event photography business serving West Bend, Wisconsin and everywhere within about 50 miles, including Milwaukee, Waukesha, and all of Washington County. Youth, high school, club, and travel-team action photography delivered as private online galleries.","serviceType":["Sports Photography","Event Photography","Youth Sports Photography","High School Sports Photography","Sports Tournament Photography","League Photo Day Photography"],"knowsAbout":["Baseball photography","Softball photography","Football photography","Basketball photography","Lacrosse photography","Soccer photography","Volleyball photography","Wrestling photography","Hockey photography","Track & Field photography"],"address":{"@type":"PostalAddress","addressLocality":"West Bend","addressRegion":"WI","addressCountry":"US"},"geo":{"@type":"GeoCoordinates","latitude":43.4253,"longitude":-88.1834},"areaServed":[{"@type":"GeoCircle","geoMidpoint":{"@type":"GeoCoordinates","latitude":43.4253,"longitude":-88.1834},"geoRadius":"80467"},{"@type":"AdministrativeArea","name":"Washington County","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"AdministrativeArea","name":"Ozaukee County","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"AdministrativeArea","name":"Waukesha County","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"AdministrativeArea","name":"Milwaukee County","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"AdministrativeArea","name":"Fond du Lac County","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"AdministrativeArea","name":"Sheboygan County","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"AdministrativeArea","name":"Dodge County","containedInPlace":{"@type":"State","name":"Wisconsin"}},{"@type":"City","name":"West Bend","address":{"@type":"PostalAddress","addressLocality":"West Bend","addressRegion":"WI","addressCountry":"US"}},{"@type":"City","name":"Milwaukee","address":{"@type":"PostalAddress","addressLocality":"Milwaukee","addressRegion":"WI","addressCountry":"US"}},{"@type":"City","name":"Waukesha","address":{"@type":"PostalAddress","addressLocality":"Waukesha","addressRegion":"WI","addressCountry":"US"}},{"@type":"City","name":"Hartford","address":{"@type":"PostalAddress","addressLocality":"Hartford","addressRegion":"WI","addressCountry":"US"}},{"@type":"City","name":"Germantown","address":{"@type":"PostalAddress","addressLocality":"Germantown","addressRegion":"WI","addressCountry":"US"}},{"@type":"City","name":"Menomonee Falls","address":{"@type":"PostalAddress","addressLocality":"Menomonee Falls","addressRegion":"WI","addressCountry":"US"}},{"@type":"City","name":"Cedarburg","address":{"@type":"PostalAddress","addressLocality":"Cedarburg","addressRegion":"WI","addressCountry":"US"}},{"@type":"City","name":"Mequon","address":{"@type":"PostalAddress","addressLocality":"Mequon","addressRegion":"WI","addressCountry":"US"}}],"priceRange":"$","currenciesAccepted":"USD","paymentAccepted":"Credit Card, Debit Card, Cash","numberOfEmployees":{"@type":"QuantitativeValue","value":1},"makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Team Starter","description":"90 minutes across the full team, with 10 downloads."},"price":"$65","priceCurrency":"USD","url":"https://editgenlx.com/booking"},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Pro Package","description":"Full game and full team coverage, the whole gallery, priority 3-day delivery."},"price":"$95","priceCurrency":"USD","url":"https://editgenlx.com/booking"},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Elite Package","description":"Up to three pool-play or bracket games for the full team, the whole tournament gallery."},"price":"$195","priceCurrency":"USD","url":"https://editgenlx.com/booking"},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Athlete Starter","description":"90 minutes focused on one athlete, with 10 downloads."},"price":"$50","priceCurrency":"USD","url":"https://editgenlx.com/booking"},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Athlete Package","description":"Full game coverage focused on one athlete, priority 3-day delivery."},"price":"$65","priceCurrency":"USD","url":"https://editgenlx.com/booking"},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Athlete Elite","description":"Up to three pool-play or bracket games focused on one athlete, the whole tournament gallery."},"price":"$120","priceCurrency":"USD","url":"https://editgenlx.com/booking"}],"hasOfferCatalog":{"@type":"OfferCatalog","name":"Photography services","itemListElement":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"Game Day Action Coverage","description":"Live action shots from a single game, delivered as a private gallery.","url":"https://editgenlx.com/services/game-day-action-coverage"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Youth Sports Photography","description":"Action photography for club, rec, and travel teams.","url":"https://editgenlx.com/services/youth-sports-photography"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"High School Sports Photography","description":"Varsity and JV action coverage, plus senior and recruiting frames.","url":"https://editgenlx.com/services/high-school-sports-photography"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Team & Individual Photos","description":"Posed team and player photos, shot at your field or gym.","url":"https://editgenlx.com/services/team-and-individual-photos"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"League Photo Day","description":"One photographer, a whole league, one day.","url":"https://editgenlx.com/services/league-photo-day"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Tournament Coverage","description":"Multi-game weekend coverage for tournaments and invitationals.","url":"https://editgenlx.com/services/tournament-coverage"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Senior Night & Banquets","description":"End-of-season nights, awards, and team banquets.","url":"https://editgenlx.com/services/senior-night-and-banquets"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Community Event Photography","description":"Fundraisers, festivals, and local events.","url":"https://editgenlx.com/services/community-event-photography"}}]}}</script>
+  </head>
+  <body>
+    <!-- Crawler and no-JavaScript fallback.
+
+         This lives in <noscript>, not in #root, and the distinction matters.
+         Inside #root it was painted on first frame for *everyone* and only
+         cleared once the app bundle finished parsing — so every route, from
+         /booking to /faq to a client gallery, briefly rendered the full
+         home-page marketing copy before showing the real page. In <noscript>
+         it is delivered only to clients that do not run scripts, which is
+         exactly who it was written for.
+
+         Keep in sync with the home page sections in src/components/home/. -->
+    <noscript>
+        <div class="nojs-home">
+          <a class="nojs-brand" href="/">
+            <img src="/logo.png" alt="EditGenlx logo" width="36" height="36" />
+            <span>Edit<b>Genlx</b></span>
+          </a>
+          <p class="nojs-eyebrow">West Bend, Wisconsin</p>
+          <h1>Sports Photographer in West Bend, WI</h1>
+          <p class="nojs-lede">
+            EditGenlx is a one-person sports and event photography business based in West Bend,
+            Wisconsin, covering youth and amateur games and events within about 50 miles, including
+            Milwaukee, Waukesha, and all of Washington County. Packages start at $50, and every shoot
+            comes back as a private online gallery within 3-5 business days.
+          </p>
+
+          <h2>What EditGenlx photographs</h2>
+          <p>
+            Most of the work is youth and amateur team sports: softball, baseball, football,
+            basketball, and lacrosse. Other field and court sports are fine too, just ask when you
+            book. Besides games, EditGenlx shoots team and community events like tournaments, senior
+            nights, banquets, fundraisers, and end-of-season gatherings around Washington County.
+          </p>
+          <p>
+            Coverage comes in two styles. <strong>Athlete-focused</strong> photography follows one
+            player for the whole game, so the gallery is built around that athlete.
+            <strong>Full team coverage</strong> spreads the shooting across the roster, which is what
+            most teams and booster clubs want when one booking has to cover every family.
+          </p>
+
+          <h2>How a booking works</h2>
+          <ol>
+            <li>
+              <strong>Book your session.</strong> Submit a booking request with your event details
+              and preferred package. EditGenlx follows up by email to confirm the date, location, and
+              payment. You are talking to the photographer, not a scheduling desk.
+            </li>
+            <li>
+              <strong>Game day.</strong> EditGenlx shoots the event. Full-game packages stay for the
+              whole game rather than a fixed block, so late innings and fourth quarters get covered
+              too.
+            </li>
+            <li>
+              <strong>Get your gallery.</strong> A private gallery link and PIN arrive by email from
+              no-reply@editgenlx.com. Open the link, enter the PIN, then browse, favorite, and
+              download your full-resolution photos.
+            </li>
+          </ol>
+
+          <!-- Six packages, three per side. Every price here must exist in
+               src/lib/pricing.js, because the advertised prices and the Stripe
+               amounts had already drifted apart once. -->
+          <h2>Photography packages</h2>
+          <p>
+            There are six packages, three for a full team and three for a single athlete. The pricing
+            section on the <a href="/booking">booking page</a> switches between the two.
+          </p>
+          <h3>Team coverage</h3>
+          <ul>
+            <li>
+              <strong>Team Starter ($65).</strong> A 90-minute block of game coverage across the full
+              team, with 10 digital photos included for download. Standard 5-day delivery.
+            </li>
+            <li>
+              <strong>Pro Package ($95).</strong> Full game coverage of the full team, the entire
+              gallery available for download, and priority 3-day delivery.
+            </li>
+            <li>
+              <strong>Elite Package ($195).</strong> Guaranteed coverage of up to 3 pool-play or bracket
+              games for the full team, the full tournament gallery available for download, and
+              delivery 3 days after the last game.
+            </li>
+          </ul>
+          <h3>Individual athlete coverage</h3>
+          <ul>
+            <li>
+              <strong>Athlete Starter ($50).</strong> A 90-minute block focused on one athlete, with 10
+              digital photos included for download. Standard 5-day delivery.
+            </li>
+            <li>
+              <strong>Athlete Package ($65).</strong> Full game coverage focused on one athlete, the
+              full gallery available for download, and priority 3-day delivery.
+            </li>
+            <li>
+              <strong>Athlete Elite ($120).</strong> Guaranteed coverage of up to 3 pool-play or bracket
+              games focused on one athlete, the full tournament gallery available for download,
+              and delivery 3 days after the last game.
+            </li>
+          </ul>
+          <p>
+            Book on the athlete side when one player is the point of the shoot. Book on the team side
+            when the whole roster needs covering. The Elite packages are the ones that both cover the
+            whole game and come back in three days; the Starter packages are a fixed block for a
+            scrimmage, one half, or a shorter visit. High-resolution digital files are included in
+            every package.
+          </p>
+
+          <h2>Private online galleries</h2>
+          <p>
+            Every session is delivered through a private online gallery rather than a print-shop
+            upsell page or an email attachment. Full-resolution files are included in every package,
+            gallery owners can generate extra share links for family members and teammates, and public
+            and featured galleries can be browsed at any time without a link or PIN.
+          </p>
+
+          <h2>Service area</h2>
+          <p>
+            EditGenlx is based in West Bend, WI and travels about 50 miles for sports and event
+            photography. That covers most of Washington, Ozaukee, and Waukesha counties plus parts of
+            Milwaukee, Fond du Lac, and Sheboygan counties. Cities in range include Milwaukee,
+            Waukesha, West Allis, Wauwatosa, Mequon, Cedarburg, Grafton, Port Washington, Germantown,
+            Menomonee Falls, Hartford, Slinger, Jackson, Richfield, Fond du Lac, Sheboygan, and
+            Kewaskum. If your town is not on the list, send the booking request anyway and ask.
+          </p>
+
+          <h2>Common questions</h2>
+          <p>
+            <strong>How long does delivery take?</strong> Five business days on standard packages,
+            three with the Elite Package.<br />
+            <strong>Is this a studio?</strong> No. EditGenlx is one photographer, from the first email
+            through the finished gallery.<br />
+            <strong>Do I get the original files?</strong> Yes, high-resolution digital downloads are
+            part of every package.
+          </p>
+
+          <h2>Sports and services covered</h2>
+          <ul>
+            <li><a href="/sports/baseball-photography">Baseball photographer</a> · <a href="/sports/softball-photography">Softball</a> · <a href="/sports/football-photography">Football</a> · <a href="/sports/basketball-photography">Basketball</a> · <a href="/sports/lacrosse-photography">Lacrosse</a> · <a href="/sports">all sports</a></li>
+            <li><a href="/services/game-day-action-coverage">Game day action coverage</a> · <a href="/services/league-photo-day">League photo day</a> · <a href="/services/tournament-coverage">Tournament coverage</a> · <a href="/services/senior-night-and-banquets">Senior night &amp; banquets</a> · <a href="/services">all services</a></li>
+            <li><a href="/sports-photographer/west-bend-wi">West Bend</a> · <a href="/sports-photographer/milwaukee-wi">Milwaukee</a> · <a href="/sports-photographer/waukesha-wi">Waukesha</a> · <a href="/sports-photographer/washington-county-wi">Washington County</a> · <a href="/service-area">every city covered</a></li>
+          </ul>
+
+          <p class="nojs-links">
+            <a href="/galleries">Browse galleries</a> ·
+            <a href="/booking">Book a session</a> ·
+            <a href="/about">About</a> ·
+            <a href="/faq">FAQ</a> ·
+            <a href="/service-area">Service area</a>
+          </p>
+        </div>
+    </noscript>
+
+    <div id="root">
+      <!-- Replaced by the app on mount. Just the mark on the site background,
+           so the load reads as this site starting up rather than as a page
+           with something to say. -->
+      <div class="app-splash" aria-hidden="true">
+        <img src="/logo.png" alt="" width="44" height="44" />
+      </div>
+    </div>
+  <script type="module" src="/src/main.jsx"></script>
+  </body>
 </html>
