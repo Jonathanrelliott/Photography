@@ -1,19 +1,25 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { usePackages } from "../../lib/usePackages.js";
 import { DEFAULT_PACKAGE_CATEGORY, PACKAGES, PACKAGE_CATEGORIES, formatPrice } from "../../lib/pricing.js";
-export const PRICING_CARDS = PACKAGES.map((e) => ({
-  key: e.key,
-  name: e.name,
-  category: e.category,
-  price: formatPrice(e.priceCents),
-  features: e.features,
-  highlight: !!e.highlight,
-}));
-const PRICING_BY_CATEGORY = Object.fromEntries(
-  PACKAGE_CATEGORIES.map((e) => [e.key, PRICING_CARDS.filter((t) => t.category === e.key)]),
-);
+function toCard(e) {
+  return {
+    key: e.key,
+    name: e.name,
+    category: e.category,
+    price: formatPrice(e.priceCents),
+    features: e.features,
+    highlight: !!e.highlight,
+  };
+}
+// Cards are rebuilt from the live PACKAGES list each call, so admin edits show up.
+export function pricingCards() {
+  return PACKAGES.map(toCard);
+}
 export function pricingCardsFor(e) {
-  return PRICING_BY_CATEGORY[e] || PRICING_BY_CATEGORY.team;
+  const cards = pricingCards();
+  const inCategory = cards.filter((t) => t.category === e);
+  return inCategory.length ? inCategory : cards.filter((t) => t.category === "team");
 }
 export function PackageCategoryToggle(e) {
   let { value: n, onChange: r, idPrefix: i } = e,
@@ -51,6 +57,7 @@ export function PackageCategoryToggle(e) {
   );
 }
 export function Pricing() {
+  usePackages();
   let [t, n] = useState(DEFAULT_PACKAGE_CATEGORY),
     r,
     i,

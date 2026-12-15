@@ -63,7 +63,9 @@ export const PACKAGE_CATEGORIES = [
   },
 ];
 export const DEFAULT_PACKAGE_CATEGORY = "team";
-export const PACKAGES = [
+// Built-in package list. The admin panel can override it (Packages page), and the
+// live list replaces these in PACKAGES once /api/packages answers.
+export const DEFAULT_PACKAGES = [
   {
     key: "team-starter",
     name: "Team Starter",
@@ -158,6 +160,39 @@ export const PACKAGES = [
     stripePriceEnv: "STRIPE_PRICE_ATHLETE_ELITE",
   },
 ];
+function normalizePackage(p, i) {
+  const features = Array.isArray(p.features)
+    ? p.features.map((f) => String(f).trim()).filter(Boolean)
+    : String(p.features || "")
+        .split("\n")
+        .map((f) => f.trim())
+        .filter(Boolean);
+  return {
+    key: String(p.key),
+    name: String(p.name || p.key),
+    category: p.category === "individual" ? "individual" : "team",
+    priceCents: Math.max(0, Math.round(Number(p.priceCents ?? p.price_cents) || 0)),
+    credits: Math.max(0, Math.round(Number(p.credits) || 0)),
+    description: String(p.description || ""),
+    features,
+    highlight: !!p.highlight,
+    sortOrder: Number.isFinite(Number(p.sortOrder ?? p.sort_order)) ? Number(p.sortOrder ?? p.sort_order) : i,
+    active: p.active !== false,
+  };
+}
+// The live package list. Starts as the built-in defaults and is replaced in place by
+// setPackages(), so every module that imported PACKAGES sees the admin's edits.
+export const PACKAGES = DEFAULT_PACKAGES.map(normalizePackage);
+export function setPackages(list) {
+  if (!Array.isArray(list) || !list.length) return false;
+  const next = list
+    .map(normalizePackage)
+    .filter((p) => p.active)
+    .sort((a, b) => a.sortOrder - b.sortOrder);
+  if (!next.length) return false;
+  PACKAGES.splice(0, PACKAGES.length, ...next);
+  return true;
+}
 export function packagesForCategory(e) {
   return PACKAGES.filter((t) => t.category === e);
 }
@@ -168,7 +203,7 @@ export function categoryForPackage(e) {
 export function lowestPackagePriceCents() {
   return Math.min(...PACKAGES.map((e) => e.priceCents));
 }
-const EXPRESS_DOWNLOAD = {
+export const EXPRESS_DOWNLOAD = {
   key: "express-download",
   name: "Express download",
   priceCents: 400,
@@ -200,25 +235,13 @@ export function downloadOptionsFor({ signedIn: e = false, photoCount: t = 1 } = 
     summary: `${EXPRESS_DOWNLOAD.guestWindowHours} hours to download, up to ${r} download${r === 1 ? "" : "s"}`,
   };
 }
-const PRODUCTS_BY_KEY = new Map([
-  ...CREDIT_BUNDLES.map((e) => [
-    e.key,
-    {
-      ...e,
-      kind: "credits",
-    },
-  ]),
-  ...PACKAGES.map((e) => [
-    e.key,
-    {
-      ...e,
-      kind: "package",
-    },
-  ]),
-  [EXPRESS_DOWNLOAD.key, EXPRESS_DOWNLOAD],
-]);
 export function getProduct(e) {
-  return PRODUCTS_BY_KEY.get(String(e || "")) || null;
+  const key = String(e || "");
+  const bundle = CREDIT_BUNDLES.find((b) => b.key === key);
+  if (bundle) return { ...bundle, kind: "credits" };
+  const pkg = PACKAGES.find((p) => p.key === key);
+  if (pkg) return { ...pkg, kind: "package" };
+  return key === EXPRESS_DOWNLOAD.key ? EXPRESS_DOWNLOAD : null;
 }
 export function formatPrice(e) {
   return `$${(e / 100).toFixed(e % 100 == 0 ? 0 : 2)}`;

@@ -19,7 +19,8 @@ import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { CheckoutPanel, CheckoutSuccess, useCheckout } from "../components/CheckoutPanel.jsx";
 import { BackgroundWords } from "../components/home/BackgroundWords.jsx";
 import { dropInItem, staggerContainer } from "../components/home/Hero.jsx";
-import { PRICING_CARDS, PackageCategoryToggle, pricingCardsFor } from "../components/home/Pricing.jsx";
+import { PackageCategoryToggle, pricingCards, pricingCardsFor } from "../components/home/Pricing.jsx";
+import { usePackages } from "../lib/usePackages.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { blockDate, createBooking, getAvailability, unblockDate } from "../lib/api.js";
 import { loginPath } from "../lib/authRedirect.js";
@@ -438,7 +439,7 @@ const pe = [
     "@context": "https://schema.org",
     "@type": "OfferCatalog",
     name: "EditGenlx Photography Packages",
-    itemListElement: PRICING_CARDS.map((e) => ({
+    itemListElement: pricingCards().map((e) => ({
       "@type": "Offer",
       price: e.price.replace(/[^0-9.]/g, ""),
       priceCurrency: "USD",
@@ -496,6 +497,7 @@ function Z(e) {
   );
 }
 function Booking() {
+  usePackages();
   useSEO({
     title: "Book a Sports Photographer · Packages & Pricing",
     description: `Book EditGenlx for sports and event photography in West Bend, WI and within 50 miles. Team and individual-athlete packages from ${formatPrice(lowestPackagePriceCents())}, an open-date calendar, and secure checkout.`,
@@ -510,7 +512,7 @@ function Booking() {
     { user: f, profile: p } = useAuth(),
     h = !!p?.isAdmin,
     [g, b] = useState({
-      package_key: PRICING_CARDS.find((e) => e.name === u || e.key === u)?.key || "",
+      package_key: pricingCards().find((e) => e.name === u || e.key === u)?.key || "",
       client_name: "",
       client_email: "",
       client_phone: "",
@@ -526,7 +528,7 @@ function Booking() {
     [V, H] = useState(""),
     [U, W] = useState(false),
     G = useCheckout(),
-    Q = PRICING_CARDS.find((e) => e.key === g.package_key) || null,
+    Q = pricingCards().find((e) => e.key === g.package_key) || null,
     ge = (getProduct(g.package_key)?.priceCents || 0) + 0,
     _e = /elite/.test(g.package_key),
     [ve, ye] = useState(null);

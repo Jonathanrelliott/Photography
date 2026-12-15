@@ -713,3 +713,14 @@ export async function getOwnedPhotos(e) {
     headers: await authHeaders(),
   });
 }
+// Packages shown on the home page and booking page. Public read; admin replaces the list.
+export async function getPackages({ all = false } = {}) {
+  return request(`/api/packages${all ? "?all=1" : ""}`, all ? { headers: await authHeaders() } : {});
+}
+export async function savePackages(packages) {
+  return request("/api/packages", {
+    method: "PUT",
+    headers: await authHeaders(),
+    body: JSON.stringify({ packages }),
+  });
+}

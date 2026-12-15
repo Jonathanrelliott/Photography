@@ -30,6 +30,7 @@ import {
   LogIn,
   Mail,
   Megaphone,
+  Package,
   Palette,
   PenLine,
   Pencil,
@@ -142,6 +143,7 @@ import {
 import { ACCENT_COLORS, SLIDESHOW_EFFECTS, TITLE_STYLES } from "../../lib/galleryThemes.js";
 import { validatePassword } from "../../lib/passwordPolicy.js";
 import { formatPrice } from "../../lib/pricing.js";
+import { PackagesPanel } from "./PackagesPanel.jsx";
 import {
   OFFLINE_PAYMENT_METHODS,
   REFUND_METHODS,
@@ -205,6 +207,11 @@ const an = [
         key: "discounts",
         label: "Discounts",
         icon: TicketPercent,
+      },
+      {
+        key: "packages",
+        label: "Packages",
+        icon: Package,
       },
     ],
   },
@@ -6381,6 +6388,7 @@ function AdminDashboard() {
           )}
           {h === "refunds" && <RefundsPanel galleries={w} onBack={() => b("dashboard")} />}
           {h === "discounts" && <DiscountsPanel onBack={() => b("dashboard")} />}
+          {h === "packages" && <PackagesPanel onBack={() => b("dashboard")} />}
           {h === "edit" && U && (
             <section className="space-y-5 sm:space-y-6">
               <button

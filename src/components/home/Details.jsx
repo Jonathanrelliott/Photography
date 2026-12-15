@@ -9,6 +9,7 @@ import {
   SPORTS,
 } from "../../lib/localSeo.js";
 import { PACKAGE_CATEGORIES, formatPrice, packagesForCategory } from "../../lib/pricing.js";
+import { usePackages } from "../../lib/usePackages.js";
 const DETAIL_CITY_SLUGS = [
   "west-bend-wi",
   "milwaukee-wi",
@@ -183,6 +184,7 @@ function renderLink(e) {
   );
 }
 export function Details() {
+  usePackages();
   return (
     <section
       id="details"
