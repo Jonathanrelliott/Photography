@@ -1,0 +1,44 @@
+# Cloudflare Pages custom headers — https://developers.cloudflare.com/pages/configuration/headers/
+
+# Baseline security headers on every response.
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: geolocation=(), microphone=(), camera=()
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://js.stripe.com https://*.js.stripe.com https://www.googletagmanager.com https://www.google-analytics.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https:; connect-src 'self' https:; frame-src https://js.stripe.com https://*.js.stripe.com https://hooks.stripe.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+# Vite's hashed build output (JS/CSS chunks) never changes content under the same
+# filename, so it's safe to cache for a year without revalidation.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Static images referenced by filename (not hashed) — cache for a week so updates
+# still roll out in a reasonable time, but repeat visits skip re-downloading them.
+/*.jpg
+  Cache-Control: public, max-age=604800
+/*.webp
+  Cache-Control: public, max-age=604800
+/*.png
+  Cache-Control: public, max-age=604800
+
+# HTML must always revalidate so deploys show up immediately.
+/index.html
+  Cache-Control: public, max-age=0, must-revalidate
+
+# The local-SEO landing pages are real files on disk (scripts/seo-build.js
+# writes dist/<path>.html for each one), so unlike the SPA-fallback
+# routes they are cacheable objects in their own right and need the same
+# revalidate rule — otherwise an edit to the copy could sit behind a cached
+# copy of the old page. Cloudflare's `/x/*` does not match bare `/x`, so the
+# hub paths are listed on their own.
+/sports
+  Cache-Control: public, max-age=0, must-revalidate
+/sports/*
+  Cache-Control: public, max-age=0, must-revalidate
+/services
+  Cache-Control: public, max-age=0, must-revalidate
+/services/*
+  Cache-Control: public, max-age=0, must-revalidate
+/sports-photographer/*
+  Cache-Control: public, max-age=0, must-revalidate

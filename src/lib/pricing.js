@@ -215,7 +215,7 @@ export const EXPRESS_DOWNLOAD = {
   guestWindowHours: 2,
   guestDownloadsPerPhoto: 3,
 };
-function expressDownloadTotalCents(e) {
+export function expressDownloadTotalCents(e) {
   return Math.max(0, Math.floor(Number(e) || 0)) * EXPRESS_DOWNLOAD.priceCents;
 }
 export function downloadOptionsFor({ signedIn: e = false, photoCount: t = 1 } = {}) {
@@ -286,6 +286,6 @@ export function planCreditBundles(e) {
     photoCount: t,
   };
 }
-function describeBundlePlan(e) {
+export function describeBundlePlan(e) {
   return e.items.map(({ bundle: e, quantity: t }) => (t > 1 ? `${t} × ${e.name}` : e.name)).join(" + ");
 }

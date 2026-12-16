@@ -54,9 +54,10 @@ export function useCheckout() {
 }
 const V = null;
 function getStripe() {
-  // Publishable key only. Set VITE_STRIPE_PUBLISHABLE_KEY to the pk_live_ key when going live.
+  // Publishable key only. STRIPE_PUBLISHABLE_KEY must be the same mode (live/test) as the server's secret key.
   return loadStripe(
-    import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ||
+    import.meta.env.STRIPE_PUBLISHABLE_KEY ||
+      import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ||
       "pk_test_51TyPlf9lHFUeMNahbmTqsi8qmPuTZLSDdi0UJpy06pKUeSHS4rN37wbWM5oTbEcv2qPEKJ9OsVtr6D2hHmdwpa7w00JfF7Vbeb",
   );
 }
@@ -512,7 +513,7 @@ export function CheckoutPanel({
   );
 }
 export function CheckoutSuccess(e) {
-  let { message: n } = e,
+  let { message: n, next = "downloads" } = e,
     r = n === undefined ? "Payment confirmed" : n;
   return (
     <div className="fixed inset-0 z-70 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
@@ -521,7 +522,7 @@ export function CheckoutSuccess(e) {
         <p className="text-lg font-bold text-white mb-1">{r}</p>
         <p className="text-xs text-slate-400 flex items-center justify-center gap-2">
           <LoaderCircle className="w-3 h-3 animate-spin" />
-          {" Taking you to your downloads…"}
+          {` Taking you to your ${next}…`}
         </p>
       </div>
     </div>

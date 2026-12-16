@@ -2,6 +2,7 @@ import { CalendarCheck, Images, MapPin } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Accordion } from "../components/Accordion.jsx";
+import { PAYMENTS_ENABLED } from "../lib/features.js";
 import { COVERAGE_SUMMARY, PACKAGES_OVERVIEW } from "../lib/localSeo.js";
 import { breadcrumbJsonLd, useSEO } from "../lib/useSEO.js";
 const g = [
@@ -16,11 +17,15 @@ const g = [
       },
       {
         q: "How do I book a session with EditGenlx?",
-        a: "Pick your package on the booking page, choose an open date and start time from the calendar, and send your event details. EditGenlx confirms the date by email, or submit without a package and get a quote.",
+        a: PAYMENTS_ENABLED
+          ? "Pick your package on the booking page, choose an open date from the calendar, and send your event details. You can pay right there to lock the date in, or submit without a package and get a quote by email."
+          : "Pick your package on the booking page, choose an open date and start time from the calendar, and send your event details. EditGenlx confirms the date by email, or submit without a package and get a quote.",
       },
       {
         q: "How does payment work with EditGenlx?",
-        a: "Send your booking request with the package you want, and EditGenlx will confirm the date and send payment details by email. If you would rather talk first, submit the request without a package and you will get a quote instead.",
+        a: PAYMENTS_ENABLED
+          ? "Choosing a package takes you straight to a secure Stripe checkout, and your date is confirmed once the payment clears. If you would rather talk first, submit the booking request without a package and EditGenlx will follow up by email with a quote."
+          : "Send your booking request with the package you want, and EditGenlx will confirm the date and send payment details by email. If you would rather talk first, submit the request without a package and you will get a quote instead.",
       },
       {
         q: "Is EditGenlx a studio or a single photographer?",
@@ -53,6 +58,15 @@ const g = [
         q: "Can I browse EditGenlx galleries without a private link?",
         a: "Public and featured galleries can be browsed anytime on the galleries page. Private client galleries require the emailed link and PIN, and some are additionally locked with a viewing password.",
       },
+      // Describes online photo sales, so it only shows while they're on.
+      ...(PAYMENTS_ENABLED
+        ? [
+            {
+              q: "Can I buy photos without booking a session?",
+              a: "Yes. Open any gallery you have access to, select the photos you want, and check out there. No account is required, and your download link is emailed to you so it works from any device.",
+            },
+          ]
+        : []),
     ],
   },
   {

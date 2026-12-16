@@ -15,6 +15,7 @@ import { UserMenu } from "./UserMenu.jsx";
 import { useAuth } from "../context/AuthContext.jsx";
 import { loginPath } from "../lib/authRedirect.js";
 import { initialOf } from "../lib/displayName.js";
+import { CREDITS_ENABLED } from "../lib/features.js";
 const NAV_LINKS = [
   {
     to: "/about",
@@ -239,7 +240,14 @@ function MobileMenu(e) {
                   className="flex flex-col items-start justify-between gap-3 min-h-24 p-4 rounded-2xl border border-cream/10 bg-cream/5 text-left text-base font-semibold text-cream active:bg-cream/10 transition-colors touch-manipulation"
                 >
                   <Receipt className="w-6 h-6 text-accent" />
-                  <span>Purchases{false}</span>
+                  <span>
+                    Purchases
+                    {CREDITS_ENABLED && typeof a?.download_credits === "number" && (
+                      <span className="block text-sm font-normal text-cream/55">
+                        {a.download_credits} credit{a.download_credits === 1 ? "" : "s"}
+                      </span>
+                    )}
+                  </span>
                 </Link>
                 {a?.isAdmin && (
                   <Link

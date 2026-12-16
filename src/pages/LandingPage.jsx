@@ -1,4 +1,5 @@
 import { ArrowRight, MapPin } from "lucide-react";
+import { useMemo } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Accordion } from "../components/Accordion.jsx";
 import {
@@ -12,6 +13,7 @@ import {
   sportLandingPage,
   sportsHubPage,
 } from "../lib/localSeo.js";
+import { useSEO } from "../lib/useSEO.js";
 import { NotFound } from "./NotFound.jsx";
 const x = {
   location: (e) => {
@@ -62,16 +64,15 @@ function C(e) {
 function w(e) {
   let { kind: i } = e,
     { slug: o } = useParams(),
-    c = x[i]?.(o) || null;
+    c = useMemo(() => x[i]?.(o) || null, [i, o]);
   let l = c,
-    u = l ? [...l.jsonLd, ...(l.faqs.length ? [faqSchema(l.faqs)] : [])] : null;
+    u = useMemo(() => (l ? [...l.jsonLd, ...(l.faqs.length ? [faqSchema(l.faqs)] : [])] : null), [l]);
   let d = u,
     f = l?.title,
     g = l?.description,
     _ = l?.path;
-  {
-    return <NotFound />;
-  }
+  useSEO({ title: f, description: g, path: _, jsonLd: d });
+  if (!l) return <NotFound />;
   let A = l.intro.map(k);
   let M = l.sections.map(E);
   let P = l.faqs.length ? (

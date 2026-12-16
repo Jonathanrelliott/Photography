@@ -8,15 +8,19 @@ import {
   ChevronLeft,
   ChevronRight,
   CircleCheck,
+  Clock,
+  Coins,
   Download,
   Heart,
   KeyRound,
+  ListChecks,
   LoaderCircle,
   Lock,
   Mail,
   MessageSquare,
   Settings,
   ShieldAlert,
+  ShoppingCart,
   Sparkles,
   Stamp,
   Star,
@@ -35,6 +39,8 @@ import { useAuth } from "../context/AuthContext.jsx";
 import {
   claimGallery,
   claimGalleryWithPassword,
+  downloadWithCredit,
+  downloadZip,
   favoritePhoto,
   getGallery,
   getGalleryFavorites,
@@ -51,6 +57,7 @@ import { loginPath } from "../lib/authRedirect.js";
 import { useCaptureGuard } from "../lib/captureGuard.js";
 import { formatDate, formatShortDate, formatTime } from "../lib/dates.js";
 import { clientLabel } from "../lib/displayName.js";
+import { CREDITS_ENABLED, PAYMENTS_ENABLED } from "../lib/features.js";
 import { EarlyBirdIncludes, earlyBirdWindow } from "../lib/galleryEarlyBirdPricing.jsx";
 import { accentHex, getTitleStyle, parseFocalPoint } from "../lib/galleryThemes.js";
 import { validatePassword } from "../lib/passwordPolicy.js";
@@ -60,7 +67,14 @@ import {
   photoAspectString,
   photoOrientation,
 } from "../lib/photoAspect.js";
-import { downloadOptionsFor, formatPrice, planCreditBundles } from "../lib/pricing.js";
+import {
+  EXPRESS_DOWNLOAD,
+  describeBundlePlan,
+  downloadOptionsFor,
+  expressDownloadTotalCents,
+  formatPrice,
+  planCreditBundles,
+} from "../lib/pricing.js";
 import { saveImage } from "../lib/saveImage.js";
 import { breadcrumbJsonLd, useSEO } from "../lib/useSEO.js";
 const zt = 5e3;
@@ -930,16 +944,98 @@ function GalleryDetail() {
     [xt, St] = useState(new Set()),
     Ct = useMemo(() => [...rt].filter((e) => !xt.has(e)), [rt, xt]),
     wt = rt.size - Ct.length;
-  useMemo(() => planCreditBundles(Ct.length), [Ct.length]);
-  useMemo(
+  // A gallery with its own pricing sells photos at a flat rate instead of in bundles;
+  // the server charges the same way.
+  let flatPhotoCents = X?.hasCustomPricing ? X.individualPhotoCents : null,
+    selectionPlan = useMemo(() => planCreditBundles(Ct.length), [Ct.length]),
+    selectionCents = flatPhotoCents == null ? selectionPlan.totalCents : flatPhotoCents * Ct.length,
+    expressTerms = useMemo(
     () =>
       downloadOptionsFor({
         signedIn: !!a,
         photoCount: Math.max(Ct.length, 1),
       }),
     [a, Ct.length],
-  );
-  useMemo(() => planCreditBundles(1), []);
+  ),
+    singlePhotoCents = flatPhotoCents ?? planCreditBundles(1).totalCents,
+    buyPhotos = async (ids) => {
+      if (!ids.length) return;
+      Y("");
+      const cents = flatPhotoCents == null ? planCreditBundles(ids.length).totalCents : flatPhotoCents * ids.length;
+      vt(`${ids.length} photo${ids.length === 1 ? "" : "s"} · ${formatPrice(cents)}`);
+      await Z.start({ photoIds: ids, galleryId: c?.id, returnPath: `/galleries/${e}` }, { key: "photos" });
+    },
+    buyExpress = async (ids) => {
+      if (!ids.length) return;
+      Y("");
+      vt(
+        `${ids.length} photo${ids.length === 1 ? "" : "s"} · ${expressTerms.windowHours}-hour download · ${formatPrice(expressDownloadTotalCents(ids.length))}`,
+      );
+      await Z.start(
+        { photoIds: ids, express: true, galleryId: c?.id, returnPath: `/galleries/${e}` },
+        { key: "express" },
+      );
+    },
+    // One credit buys one photo permanently, so it joins the owned set straight away.
+    spendCredit = async (id) => {
+      let result = await downloadWithCredit(id);
+      ct(result.balance);
+      St((t) => new Set([...t, id]));
+      return result;
+    },
+    creditOne = async (photo) => {
+      Le(true);
+      Y("");
+      try {
+        let { downloadUrl, filename } = await spendCredit(photo.id);
+        bt(false);
+        await saveImage(downloadUrl, filename || photo.filename);
+      } catch (err) {
+        Y(err.message || "Could not spend a credit");
+      } finally {
+        Le(false);
+      }
+    },
+    // Credits go only on photos not owned yet; the ZIP has everything selected.
+    creditSelection = async () => {
+      let ids = [...rt];
+      if (!Ct.length || Ct.length > st) return;
+      ot(true);
+      Y("");
+      try {
+        for (let id of Ct) await spendCredit(id);
+        bt(false);
+        let blob = await downloadZip({
+          photoIds: ids,
+          accessPin: g || undefined,
+          guestPassword: G ? oe : undefined,
+          zipFilename: c?.title || "gallery",
+        });
+        let url = URL.createObjectURL(blob),
+          link = document.createElement("a");
+        link.href = url;
+        link.download = `${c?.title || "gallery"}.zip`;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 60000);
+        nt(false);
+        it(new Set());
+      } catch (err) {
+        Y(err.message || "Could not spend credits");
+      } finally {
+        ot(false);
+      }
+    },
+    buyFullGallery = async () => {
+      if (!c?.id) return;
+      Y("");
+      vt(`Full gallery · ${formatPrice(X.fullGallery.priceCents)}`);
+      await Z.start(
+        { galleryId: c.id, fullGallery: true, email: dt || undefined, returnPath: `/galleries/${e}` },
+        { key: "full-gallery" },
+      );
+    };
   let [Tt, Et] = useState(""),
     [Dt, Ot] = useState(""),
     [kt, At] = useState(""),
@@ -1073,7 +1169,13 @@ function GalleryDetail() {
         await saveImage(t, n || e.filename);
       } catch (e) {
         e.code === "purchase_required" || e.code === "download_limit_reached"
-          ? (bt(true), Y("Full-resolution downloads for this photo aren't available online right now."))
+          ? (bt(true), Y(
+              !PAYMENTS_ENABLED && !CREDITS_ENABLED
+                ? "Full-resolution downloads for this photo aren't available online right now."
+                : e.code === "download_limit_reached"
+                  ? `${e.message} You can still unlock this photo with a download credit or buy it outright.`
+                  : "This photo needs to be purchased before you can download the full-resolution file.",
+            ))
           : Y(e.message || "Download not authorized");
       } finally {
         Le(false);
@@ -1659,7 +1761,19 @@ function GalleryDetail() {
                     ))}
                 </div>
               </div>
-              {false}
+              {(PAYMENTS_ENABLED || CREDITS_ENABLED) && (c.photos || []).length > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    nt((v) => !v);
+                    it(new Set());
+                  }}
+                  className={`self-start inline-flex items-center justify-center gap-2 min-h-12 pointer-fine:min-h-0 px-5 py-2 rounded-md text-base sm:text-xs font-bold cursor-pointer transition-all touch-manipulation ${tt ? "bg-(--gallery-accent) text-slate-950 hover:opacity-90" : "bg-slate-900 border border-slate-700 text-slate-200 hover:border-(--gallery-accent)/50"}`}
+                >
+                  <ListChecks className="w-5 h-5 sm:w-3.5 sm:h-3.5" />
+                  {tt ? "Cancel selection" : "Select photos"}
+                </button>
+              )}
             </div>
             {(J || Z.error) && (
               <div className="mb-4 text-xs text-red-400 bg-red-950/30 border border-red-900/40 rounded-lg px-3 py-2">
@@ -1670,9 +1784,34 @@ function GalleryDetail() {
             {X?.hasCustomPricing && (
               <div className="mb-6 space-y-4">
                 <EarlyBirdIncludes description={X.promoDescription} includes={X.promoIncludes} />
-                {X.isPreRegistered ? (
+                {PAYMENTS_ENABLED && X.fullGallery?.available ? (
+                  <div className="p-4 sm:p-5 rounded-xl border border-(--gallery-accent)/40 bg-(--gallery-accent)/5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-sm font-bold text-white">
+                        Buy the full gallery — {formatPrice(X.fullGallery.priceCents)}
+                      </p>
+                      <p className="text-xs text-slate-400 mt-0.5">
+                        {X.fullGallery.tier === "early_bird"
+                          ? "Your early-bird price is locked in."
+                          : `Every photo, full resolution. Or ${formatPrice(X.individualPhotoCents)} each if you'd rather pick favorites.`}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={buyFullGallery}
+                      disabled={Z.isBusy}
+                      className="shrink-0 px-5 py-2.5 bg-(--gallery-accent) text-slate-950 text-xs font-bold rounded-lg hover:opacity-90 disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                    >
+                      {Z.busyKey === "full-gallery"
+                        ? "Starting…"
+                        : `Buy Full Gallery · ${formatPrice(X.fullGallery.priceCents)}`}
+                    </button>
+                  </div>
+                ) : X.isPreRegistered ? (
                   <p className="text-xs text-slate-500">
-                    Online purchasing is paused right now — check back soon.
+                    {PAYMENTS_ENABLED
+                      ? `Full-gallery pricing isn't available right now. Individual photos are still ${formatPrice(X.individualPhotoCents)} each.`
+                      : "Online purchasing is paused right now — check back soon."}
                   </p>
                 ) : (
                   <Ht
@@ -1857,17 +1996,77 @@ function GalleryDetail() {
                 : `${wt} of these ${wt === 1 ? "is" : "are"} already yours — not charged again.`}
             </p>
           )}
-          {false}
-          {false}
+          {PAYMENTS_ENABLED && !m && a && flatPhotoCents == null && Ct.length > 0 && (
+            <p className="text-2xs text-slate-400 text-center sm:text-left">
+              Best value: <span className="text-slate-200">{describeBundlePlan(selectionPlan)}</span>
+              {selectionPlan.leftover > 0 && (
+                <span className="text-(--gallery-accent)">
+                  {` · includes ${selectionPlan.leftover} spare download${selectionPlan.leftover === 1 ? "" : "s"}`}
+                </span>
+              )}
+            </p>
+          )}
+          {PAYMENTS_ENABLED && !m && !a && (
+            <p className="text-2xs text-slate-400 text-center sm:text-left">
+              {formatPrice(EXPRESS_DOWNLOAD.priceCents)} per photo · {expressTerms.summary} ·{" "}
+              <Link to={loginPath(`/galleries/${e}`)} className="text-(--gallery-accent) underline underline-offset-2">
+                sign in
+              </Link>{" "}
+              to buy photos permanently.
+            </p>
+          )}
           <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <span className="text-xs text-slate-300 whitespace-nowrap mr-auto sm:mr-0">
               {rt.size}
               {" selected"}
             </span>
-            {false}
-            {false}
-            {false}
-            {false}
+            {CREDITS_ENABLED && a && Ct.length > 0 && st >= Ct.length && (
+              <button
+                type="button"
+                onClick={creditSelection}
+                disabled={at}
+                className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-(--gallery-accent) text-slate-950 text-xs font-bold rounded-lg cursor-pointer disabled:opacity-60 whitespace-nowrap"
+              >
+                {at ? <LoaderCircle className="w-3.5 h-3.5 animate-spin" /> : <Coins className="w-3.5 h-3.5" />}
+                {`Use ${Ct.length} credit${Ct.length === 1 ? "" : "s"}`}
+              </button>
+            )}
+            {CREDITS_ENABLED && a && st > 0 && Ct.length > st && (
+              <span className="text-2xs text-slate-400 whitespace-nowrap">
+                {`${st} credit${st === 1 ? "" : "s"} left — select ${st} or fewer to use them`}
+              </span>
+            )}
+            {PAYMENTS_ENABLED && a && Ct.length > 0 && (
+              <button
+                type="button"
+                onClick={() => buyPhotos(Ct)}
+                disabled={Z.isBusy}
+                className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-slate-800 border border-(--gallery-accent)/60 text-(--gallery-accent) text-xs font-bold rounded-lg cursor-pointer disabled:opacity-60 whitespace-nowrap"
+              >
+                {Z.busyKey === "photos" ? (
+                  <LoaderCircle className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <ShoppingCart className="w-3.5 h-3.5" />
+                )}
+                {`Buy ${Ct.length} · ${formatPrice(selectionCents)}`}
+              </button>
+            )}
+            {PAYMENTS_ENABLED && (
+              <button
+                type="button"
+                onClick={() => buyExpress(Ct)}
+                disabled={Z.isBusy || Ct.length === 0}
+                title={`${formatPrice(EXPRESS_DOWNLOAD.priceCents)} per photo · ${expressTerms.summary}`}
+                className="inline-flex items-center gap-2 px-3 sm:px-4 py-2 bg-slate-800 border border-slate-600 text-slate-200 text-xs font-bold rounded-lg cursor-pointer disabled:opacity-60 whitespace-nowrap hover:border-(--gallery-accent)/60"
+              >
+                {Z.busyKey === "express" ? (
+                  <LoaderCircle className="w-3.5 h-3.5 animate-spin" />
+                ) : (
+                  <Clock className="w-3.5 h-3.5" />
+                )}
+                {`${expressTerms.windowHours}h · ${formatPrice(expressDownloadTotalCents(Ct.length))}`}
+              </button>
+            )}
             <button
               type="button"
               onClick={() => it(new Set())}
@@ -1922,8 +2121,32 @@ function GalleryDetail() {
                 {(J || Z.error) && (
                   <p className="text-2xs text-red-300 sm:text-right max-w-xs">{J || Z.error}</p>
                 )}
-                {false}
-                {false}
+                {CREDITS_ENABLED && a && st > 0 && !xt.has(e.id) && (
+                  <button
+                    type="button"
+                    disabled={q}
+                    onClick={() => creditOne(e)}
+                    className="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 touch-manipulation bg-slate-800 border border-(--gallery-accent)/60 text-(--gallery-accent) text-xs font-bold rounded-full disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                  >
+                    <Coins className="w-3.5 h-3.5" />
+                    {`Use 1 credit (${st} left)`}
+                  </button>
+                )}
+                {PAYMENTS_ENABLED && yt && (
+                  <button
+                    type="button"
+                    disabled={Z.isBusy}
+                    onClick={() => buyPhotos([e.id])}
+                    className="inline-flex items-center justify-center gap-2 min-h-11 px-4 py-2.5 touch-manipulation bg-slate-800 border border-slate-600 text-slate-100 text-xs font-bold rounded-full disabled:opacity-60 cursor-pointer whitespace-nowrap"
+                  >
+                    {Z.isBusy ? (
+                      <LoaderCircle className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <ShoppingCart className="w-3.5 h-3.5" />
+                    )}
+                    {`Buy this photo · ${formatPrice(singlePhotoCents)}`}
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={q}

@@ -1,6 +1,7 @@
 import { supabase } from "./supabase.js";
-// Empty means same origin (Cloudflare Pages Functions under /api).
-export const API_BASE = (import.meta.env.VITE_API_BASE || "").replace(/\/$/, "");
+// Empty means same origin (Cloudflare Pages Functions under /api). Every path below already
+// starts with /api, so a trailing /api on the setting is dropped.
+export const API_BASE = (import.meta.env.VITE_API_BASE || "").replace(/\/$/, "").replace(/\/api$/, "");
 async function authHeaders() {
   let {
       data: { session: e },
@@ -269,7 +270,7 @@ export async function requestDownload({ photoId: e, accessPin: t, guestPassword:
     }),
   });
 }
-async function downloadZip({ photoIds: e, accessPin: t, guestPassword: n, shareToken: r, zipFilename: i }) {
+export async function downloadZip({ photoIds: e, accessPin: t, guestPassword: n, shareToken: r, zipFilename: i }) {
   let a = await fetch(`${API_BASE}/api/downloads/zip`, {
     method: "POST",
     headers: await authHeaders(),
@@ -309,7 +310,17 @@ async function putFile(e, t, n) {
   });
   if (!r.ok) throw Error(`Storage upload failed (${r.status})`);
 }
+// Used by `npm run dev`: storage only accepts browser uploads from the live site's address,
+// so test addresses send the file through our own API instead.
+async function putViaServer(bucket, key, file, contentType) {
+  let headers = await authHeaders();
+  headers["Content-Type"] = contentType || file.type || "application/octet-stream";
+  headers["X-Upload-Bucket"] = bucket;
+  headers["X-Upload-Key"] = encodeURIComponent(key);
+  await request("/api/storage/proxy-upload", { method: "PUT", headers, body: file });
+}
 export async function uploadToBucket({ bucket: e, key: t, uploadUrl: n, file: r, contentType: i }) {
+  if (import.meta.env.DEV) return putViaServer(e, t, r, i);
   return putFile(n, r, i);
 }
 export async function uploadGalleryImage(e, t) {
@@ -599,7 +610,7 @@ export async function redeemCredits(e, t, n) {
     }),
   });
 }
-async function downloadWithCredit(e) {
+export async function downloadWithCredit(e) {
   return request("/api/downloads/credit", {
     method: "POST",
     headers: await authHeaders(),

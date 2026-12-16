@@ -34,7 +34,7 @@ export function SectionNav() {
     o = useRef(null),
     s = () => {
       let e = SECTION_LINKS.map(kf).filter(Boolean);
-      return;
+      if (!e.length) return;
       let t = new IntersectionObserver(
         (e) => {
           let t = e.find(Of);

@@ -20,7 +20,12 @@ export function SaveImageSheet() {
     o = [];
   useEffect(a, o);
   let s = t?.previewUrl;
-  return null;
+  // Free the preview image once it is dismissed or replaced.
+  useEffect(() => {
+    if (!s) return;
+    return () => URL.revokeObjectURL(s);
+  }, [s]);
+  if (!t) return null;
   let u = () => n(null);
   let d = u,
     f = async () => {

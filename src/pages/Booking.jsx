@@ -24,6 +24,8 @@ import { usePackages } from "../lib/usePackages.js";
 import { useAuth } from "../context/AuthContext.jsx";
 import { blockDate, createBooking, getAvailability, unblockDate } from "../lib/api.js";
 import { loginPath } from "../lib/authRedirect.js";
+import { OUTSIDE_SERVICE_AREA, SERVICE_RADIUS_MILES, isInServiceArea } from "../../server/lib/serviceArea.js";
+import { BOOKINGS_PAUSED, CREDITS_ENABLED, PAYMENTS_ENABLED } from "../lib/features.js";
 import { formatLongDate, formatTimeOfDay } from "../lib/dates.js";
 import {
   CREDIT_BUNDLES,
@@ -413,7 +415,7 @@ function BookingForm(e) {
     </section>
   );
 }
-const K = false;
+const K = CREDITS_ENABLED && PAYMENTS_ENABLED;
 const fe = [
   "Softball",
   "Baseball",
@@ -464,10 +466,9 @@ const me = [
     icon: Clock,
     text: "Galleries in 3–5 days",
   },
-  {
-    icon: CircleCheck,
-    text: "Pay after we confirm",
-  },
+  PAYMENTS_ENABLED
+    ? { icon: Lock, text: "Secure Stripe checkout" }
+    : { icon: CircleCheck, text: "Pay after we confirm" },
 ];
 function he(e) {
   let t = (e?.full_name || "").trim();
@@ -520,6 +521,7 @@ function Booking() {
       event_date: "",
       event_time: "",
       location: "",
+      event_zip: "",
       message: "",
     }),
     [C, T] = useState(() => (u ? categoryForPackage(u) : DEFAULT_PACKAGE_CATEGORY)),
@@ -529,7 +531,9 @@ function Booking() {
     [U, W] = useState(false),
     G = useCheckout(),
     Q = pricingCards().find((e) => e.key === g.package_key) || null,
-    ge = (getProduct(g.package_key)?.priceCents || 0) + 0,
+    addOnKey = K && f && D ? D : null,
+    ge = (getProduct(g.package_key)?.priceCents || 0) + (getProduct(addOnKey)?.priceCents || 0),
+    lastBooking = useRef(null),
     _e = /elite/.test(g.package_key),
     [ve, ye] = useState(null);
   f &&
@@ -586,7 +590,34 @@ function Booking() {
         };
       });
     };
-  return U ? (
+  return BOOKINGS_PAUSED ? (
+    <section
+      className={`touch-page relative w-full min-h-screen px-4 py-24 text-slate-100 flex flex-col items-center justify-center ${K ? "gap-8" : ""}`}
+    >
+      <BackgroundWords text="Back soon" />
+      <div className={`relative max-w-md w-full text-center p-8 ${Y}`}>
+        <CalendarDays className="w-12 h-12 text-accent mx-auto mb-4" />
+        <h1 className="text-3xl font-black text-cream leading-none">Booking is temporarily unavailable</h1>
+        <p className="mt-4 text-sm text-cream/70">
+          We're not taking new bookings right now. Please check back soon. If you already have a session booked,
+          nothing has changed.
+        </p>
+        <p className="mt-3 text-sm text-cream/70">
+          Questions?{" "}
+          <a href="mailto:support@editgenlx.com" className="tap-area text-accent underline underline-offset-2">
+            support@editgenlx.com
+          </a>
+        </p>
+        <Link
+          to="/galleries"
+          className="mt-6 inline-flex items-center justify-center min-h-12 px-6 rounded-full bg-accent text-ink text-sm font-bold uppercase tracking-[0.14em]"
+        >
+          Browse galleries
+        </Link>
+      </div>
+      {K && <BookingForm returnPath="/booking" />}
+    </section>
+  ) : U ? (
     <section className="touch-page relative w-full min-h-screen px-4 py-24 text-slate-100 flex items-center justify-center">
       <BackgroundWords text="See you on game day" />
       <div className={`relative max-w-md w-full text-center p-8 ${Y}`}>
@@ -620,12 +651,17 @@ function Booking() {
             Lock in game day
           </motion.h1>
           <motion.p variants={dropInItem} className="mt-4 max-w-xl text-cream/70">
-            Pick a package and an open date, and send your request — we'll confirm the date and payment by
-            email. See the{" "}
+            {PAYMENTS_ENABLED
+              ? "Pick a package and an open date, then pay securely to lock it in."
+              : "Pick a package and an open date, and send your request — we'll confirm the date and payment by email."} See the{" "}
             <Link to="/faq" className="tap-area text-accent underline underline-offset-2">
               FAQ
             </Link>{" "}
             for payment and delivery details.
+          </motion.p>
+          <motion.p variants={dropInItem} className="mt-3 flex items-center gap-2 text-sm font-semibold text-accent">
+            <MapPin className="w-4 h-4 shrink-0" />
+            We photograph events in Wisconsin, within {SERVICE_RADIUS_MILES} miles of West Bend.
           </motion.p>
           <motion.ul variants={dropInItem} className="mt-6 flex flex-wrap gap-x-6 gap-y-2 list-none p-0">
             {me.map(({ icon: Ce_, text: t }) => (
@@ -782,13 +818,36 @@ function Booking() {
         <form
           onSubmit={async (e) => {
             e.preventDefault();
+            if (!isInServiceArea(g.event_zip)) {
+              H(OUTSIDE_SERVICE_AREA);
+              return;
+            }
             B(true);
             H("");
             try {
-              let { booking: e } = await createBooking({
-                ...g,
-                package: Q?.name || "",
-              });
+              // Closing the payment form and pressing the button again pays for the
+              // same booking rather than filing a second one.
+              let formKey = JSON.stringify(g);
+              if (lastBooking.current?.formKey !== formKey) {
+                let { booking } = await createBooking({
+                  ...g,
+                  package: Q?.name || "",
+                });
+                lastBooking.current = { formKey, id: booking.id };
+              }
+              if (Q && PAYMENTS_ENABLED) {
+                await G.start(
+                  {
+                    productKey: Q.key,
+                    addOnKey,
+                    bookingId: lastBooking.current.id,
+                    email: g.client_email,
+                    returnPath: "/booking",
+                  },
+                  { key: Q.key },
+                );
+                return;
+              }
               W(true);
             } catch (e) {
               e.status === 409 &&
@@ -975,7 +1034,31 @@ function Booking() {
                   className={q}
                 />
               </div>
-              <div className="sm:col-span-2">
+              <div>
+                <label htmlFor="booking-zip" className={J}>
+                  Event ZIP code
+                </label>
+                <input
+                  id="booking-zip"
+                  type="text"
+                  required
+                  placeholder="53095"
+                  inputMode="numeric"
+                  maxLength={5}
+                  value={g.event_zip}
+                  onChange={(e) => {
+                    let zip = e.target.value.replace(/\D/g, "").slice(0, 5);
+                    b((t) => ({ ...t, event_zip: zip }));
+                  }}
+                  aria-invalid={g.event_zip.length === 5 && !isInServiceArea(g.event_zip)}
+                  aria-describedby="booking-zip-note"
+                  className={q}
+                />
+                <p id="booking-zip-note" role="status" className="mt-2 text-xs text-red-300 empty:hidden">
+                  {g.event_zip.length === 5 && !isInServiceArea(g.event_zip) ? OUTSIDE_SERVICE_AREA : ""}
+                </p>
+              </div>
+              <div>
                 <label htmlFor="booking-location" className={J}>
                   Location
                 </label>
@@ -1013,7 +1096,12 @@ function Booking() {
                   {V || G.error}
                 </p>
               )}
-              {Q ? (
+              {Q && PAYMENTS_ENABLED ? (
+                <p className="flex items-start gap-1.5">
+                  <Lock className="w-3.5 h-3.5 mt-px shrink-0" />
+                  Secure checkout by Stripe. Your date is confirmed once payment clears.
+                </p>
+              ) : Q ? (
                 <p>No payment now — we'll confirm your date and send payment details by email.</p>
               ) : (
                 <p>No package selected — we'll email you a quote instead of taking payment now.</p>
@@ -1036,7 +1124,13 @@ function Booking() {
               className="shrink-0 w-full md:w-auto md:min-w-72 inline-flex items-center justify-center gap-2 min-h-14 px-8 py-3 bg-accent text-ink font-bold uppercase tracking-[0.14em] text-sm rounded-md shadow-[0_0_24px_rgba(108,194,85,0.4)] hover:bg-[#7ad362] hover:shadow-[0_0_34px_rgba(108,194,85,0.6)] transition-[background-color,box-shadow] cursor-pointer disabled:opacity-50"
             >
               {L && <LoaderCircle className="w-4 h-4 animate-spin" />}
-              {L ? "Working…" : Q ? "Request booking" : "Request a quote"}
+              {L
+                ? "Working…"
+                : Q && PAYMENTS_ENABLED
+                  ? `Continue to payment · ${formatPrice(ge)}`
+                  : Q
+                    ? "Request booking"
+                    : "Request a quote"}
             </button>
           </div>
         </form>
@@ -1077,7 +1171,7 @@ function Booking() {
           onComplete={G.complete}
         />
       )}
-      {G.completed && <CheckoutSuccess message="Session booked" />}
+      {G.completed && <CheckoutSuccess message="Session booked" next="receipt" />}
     </section>
   );
 }

@@ -1,9 +1,10 @@
 import { ChevronDown, Images, LogIn, LogOut, Receipt, ShieldCheck, User } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext.jsx";
 import { loginPath } from "../lib/authRedirect.js";
 import { initialOf } from "../lib/displayName.js";
+import { CREDITS_ENABLED } from "../lib/features.js";
 export function UserMenu(e) {
   let { align: n, showAdminLink: i } = e,
     a = n === undefined ? "right" : n,
@@ -13,7 +14,16 @@ export function UserMenu(e) {
     [m, h] = useState(false),
     [g, _] = useState(false),
     v = useRef(null);
-  {
+  // Close the menu when clicking anywhere else.
+  useEffect(() => {
+    if (!m) return;
+    let e = (e) => {
+      v.current && !v.current.contains(e.target) && h(false);
+    };
+    document.addEventListener("mousedown", e);
+    return () => document.removeEventListener("mousedown", e);
+  }, [m]);
+  if (!s) {
     let e = () => h(Zd);
     let r = `w-3.5 h-3.5 text-slate-400 transition-transform ${m ? "rotate-180" : ""}`;
     let s = m && (
@@ -84,7 +94,7 @@ export function UserMenu(e) {
         onClick={() => h(false)}
         className="flex items-center gap-2 px-3 py-2 text-sm text-slate-200 hover:bg-slate-800 hover:text-[#6cc255] transition-colors"
       >
-        <Receipt className="w-3.5 h-3.5" /> Purchases
+        <Receipt className="w-3.5 h-3.5" /> {CREDITS_ENABLED ? "Purchases & Credits" : "Purchases"}
       </Link>
       {(c?.isAdmin || o) && (
         <Link

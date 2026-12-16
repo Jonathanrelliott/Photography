@@ -3,6 +3,7 @@ import {
   Camera,
   Check,
   ChevronRight,
+  Coins,
   Copy,
   FingerprintPattern,
   Images,
@@ -12,6 +13,7 @@ import {
   LoaderCircle,
   Lock,
   Mail,
+  Receipt,
   Share2,
   ShieldCheck,
   ShieldPlus,
@@ -27,6 +29,7 @@ import { getMe, getMyGalleries, setEmailMfaEnabled, updateMe } from "../lib/api.
 import { loginPath } from "../lib/authRedirect.js";
 import { formatDate } from "../lib/dates.js";
 import { getDisplayName, initialOf } from "../lib/displayName.js";
+import { CREDITS_ENABLED, PAYMENTS_ENABLED } from "../lib/features.js";
 import { PASSWORD_RULES, validatePassword } from "../lib/passwordPolicy.js";
 import { AUTH_PROVIDERS } from "../lib/providerBrands.jsx";
 import { useSEO } from "../lib/useSEO.js";
@@ -855,7 +858,7 @@ function AccountDashboard() {
       return e.status === "verified" ? ft(`remove “${e.friendly_name || "this authenticator"}”`, t) : t();
     },
     yt = initialOf(getDisplayName(u, e, e?.email || "A"));
-  u?.download_credits;
+  let credits = u?.download_credits ?? 0;
   let bt = Q || Z.some((e) => e.status === "verified") || !!u?.email_mfa_enabled;
   return !t && !e ? (
     <section className="touch-page w-full min-h-screen px-4 pt-20 pb-16 text-slate-100 flex items-center justify-center">
@@ -865,7 +868,7 @@ function AccountDashboard() {
         </span>
         <h1 className="text-2xl font-extrabold text-white mb-2">Your account</h1>
         <p className="text-sm text-slate-400 mb-6">
-          Sign in to see your galleries{""}
+          Sign in to see your galleries{CREDITS_ENABLED ? ", credits" : ""}
           {" and purchases."}
         </p>
         <div className="grid gap-2.5">
@@ -917,8 +920,19 @@ function AccountDashboard() {
               </Link>
             )}
           </div>
-          <div className="relative grid grid-cols-2 gap-2 sm:gap-3 mt-5">
-            {false}
+          <div className={`relative grid ${CREDITS_ENABLED ? "grid-cols-3" : "grid-cols-2"} gap-2 sm:gap-3 mt-5`}>
+            {CREDITS_ENABLED && (
+              <button
+                type="button"
+                onClick={() => W("overview")}
+                className="text-left rounded-2xl border border-slate-800 bg-slate-950/50 p-3 sm:p-4 hover:border-[#6cc255]/50 cursor-pointer"
+              >
+                <span className="block text-2xl sm:text-3xl font-extrabold text-[#6cc255] leading-none">
+                  {fe ? "–" : credits}
+                </span>
+                <span className="block text-xs sm:text-sm text-slate-400 mt-1">Credits</span>
+              </button>
+            )}
             <button
               type="button"
               onClick={() => W("overview")}
@@ -982,7 +996,45 @@ function AccountDashboard() {
           </div>
         ) : U === "overview" ? (
           <div className="space-y-5">
-            {false}
+            {CREDITS_ENABLED && (
+              <div className="p-5 sm:p-6 rounded-3xl border border-[#6cc255]/40 bg-[#6cc255]/10">
+                <div className="flex items-center gap-4">
+                  <span className="shrink-0 w-12 h-12 rounded-2xl bg-[#6cc255]/15 flex items-center justify-center">
+                    <Coins className="w-6 h-6 text-[#6cc255]" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm text-slate-300">Download credits</p>
+                    <p className="text-3xl font-extrabold text-[#6cc255] leading-tight">{credits}</p>
+                  </div>
+                </div>
+                <p className="text-sm text-slate-400 mt-3">
+                  {credits > 0 ? (
+                    <>
+                      Open any gallery photo and choose <span className="text-slate-200">Use 1 credit</span> — one
+                      credit per full-resolution photo, yours permanently.
+                    </>
+                  ) : (
+                    "Credits unlock full-resolution downloads from any gallery, one credit per photo."
+                  )}
+                </p>
+                <div className={`grid ${PAYMENTS_ENABLED ? "grid-cols-2" : "grid-cols-1"} gap-2.5 mt-4`}>
+                  <Link
+                    to={`/purchases/${e?.id}`}
+                    className="inline-flex items-center justify-center gap-2 min-h-12 px-3 bg-slate-900 border border-slate-700 text-slate-100 text-sm font-bold rounded-xl hover:border-[#6cc255] transition-colors"
+                  >
+                    <Receipt className="w-4 h-4" /> Purchases
+                  </Link>
+                  {PAYMENTS_ENABLED && (
+                    <Link
+                      to="/booking#downloads"
+                      className="inline-flex items-center justify-center gap-2 min-h-12 px-3 bg-[#6cc255] text-slate-950 text-sm font-bold rounded-xl hover:bg-[#7ad362] transition-colors"
+                    >
+                      <Coins className="w-4 h-4" /> Buy credits
+                    </Link>
+                  )}
+                </div>
+              </div>
+            )}
             <div>
               <h2 className="text-xl sm:text-2xl font-bold text-white mb-3">My galleries</h2>
               {y.length === 0 ? (

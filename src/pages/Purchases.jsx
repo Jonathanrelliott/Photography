@@ -28,6 +28,7 @@ import { loginPath } from "../lib/authRedirect.js";
 import { useCaptureGuard } from "../lib/captureGuard.js";
 import { formatDate } from "../lib/dates.js";
 import { getDisplayName } from "../lib/displayName.js";
+import { CREDITS_ENABLED } from "../lib/features.js";
 import { photoAspectRatio } from "../lib/photoAspect.js";
 import { formatPrice } from "../lib/pricing.js";
 import { REFUND_REASONS_BY_CODE } from "../lib/refunds.js";
@@ -50,7 +51,12 @@ function DownloadWindow(e) {
     c = o === undefined ? null : o,
     u = () => new Date(n) - Date.now();
   let [d, f] = useState(u);
-  return null;
+  useEffect(() => {
+    if (!n) return;
+    let e = setInterval(() => f(new Date(n) - Date.now()), 1000);
+    return () => clearInterval(e);
+  }, [n]);
+  if (!n) return null;
   let h = s != null && s <= 0,
     g = r || d <= 0 || h,
     _ = Math.floor(d / 36e5),
@@ -833,8 +839,15 @@ function PurchaseReceipt({ data: e, user: t, profile: n, onDownload: r, busyPhot
             {d === "receipts" ? `${c.length} receipts` : `${l.length} photos`}
           </p>
         </div>
-        <div className="grid grid-cols-2 gap-2 sm:gap-4 mb-8 sm:mb-10">
-          {false}
+        <div className={`grid ${CREDITS_ENABLED ? "grid-cols-3" : "grid-cols-2"} gap-2 sm:gap-4 mb-8 sm:mb-10`}>
+          {CREDITS_ENABLED && (
+            <div className="p-3 sm:p-4 rounded-2xl sm:rounded-xl border border-[#6cc255]/40 bg-[#6cc255]/10">
+              <p className="text-sm sm:text-xs text-slate-300 flex items-center gap-1.5">
+                <Coins className="w-4 h-4 sm:w-3.5 sm:h-3.5 text-[#6cc255] shrink-0" /> Credits
+              </p>
+              <p className="text-3xl font-extrabold text-[#6cc255] mt-1">{s}</p>
+            </div>
+          )}
           <div className="p-3 sm:p-4 rounded-2xl sm:rounded-xl border border-slate-800 bg-slate-900/40">
             <p className="text-sm sm:text-xs text-slate-400">Orders</p>
             <p className="text-3xl font-extrabold text-white mt-1">{c.length}</p>
@@ -1119,7 +1132,35 @@ function PurchaseReceipt({ data: e, user: t, profile: n, onDownload: r, busyPhot
             )}
           </>
         )}
-        {false}
+        {CREDITS_ENABLED && u.length > 0 && (
+          <>
+            <h2 className="text-lg sm:text-sm font-bold text-white sm:uppercase sm:tracking-wider mt-10 mb-3">
+              Credit activity
+            </h2>
+            <ul className="space-y-2 list-none p-0">
+              {u.map((e) => (
+                <li
+                  key={e.id}
+                  className="flex items-center justify-between gap-3 p-3 rounded-xl border border-slate-800 bg-slate-900/40"
+                >
+                  <div className="min-w-0">
+                    <p className="text-sm text-slate-200 truncate">
+                      {e.reason}
+                      {e.photos?.filename && <span className="text-slate-500"> · {e.photos.filename}</span>}
+                    </p>
+                    <p className="text-sm text-slate-500">{formatDate(e.created_at)}</p>
+                  </div>
+                  <div className="text-right shrink-0">
+                    <p className={`text-sm font-bold ${e.delta > 0 ? "text-[#6cc255]" : "text-slate-400"}`}>
+                      {e.delta > 0 ? `+${e.delta}` : e.delta}
+                    </p>
+                    <p className="text-sm text-slate-500">balance {e.balance_after}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
       </div>
     </section>
   );

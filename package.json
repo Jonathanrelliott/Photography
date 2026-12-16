@@ -5,17 +5,22 @@
   "type": "module",
   "description": "EditGenlx sports photography site: React + Vite + Tailwind on Cloudflare Pages, with Supabase, R2, B2 and Stripe.",
   "scripts": {
-    "dev": "vite",
+    "dev": "node scripts/serve-network.mjs dev",
     "build": "vite build",
     "preview": "vite preview",
     "pages:dev": "wrangler pages dev dist",
-    "deploy": "npm run build && wrangler pages deploy dist"
+    "network": "vite build && node scripts/serve-network.mjs",
+    "deploy": "npm run build && wrangler pages deploy dist --project-name=editgenlx --branch=main"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1191.0",
+    "@aws-sdk/s3-request-presigner": "^3.1191.0",
     "@stripe/stripe-js": "^9.14.0",
     "@supabase/supabase-js": "^2.120.0",
     "browser-image-compression": "^2.0.2",
+    "client-zip": "^2.6.0",
     "framer-motion": "^12.23.0",
+    "hono": "^4.13.27",
     "lucide-react": "^1.91.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
