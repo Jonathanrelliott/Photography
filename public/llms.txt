@@ -1,0 +1,94 @@
+# EditGenlx
+
+> EditGenlx is a sports and event photographer based in West Bend, Wisconsin, serving clients within about 50 miles (including Milwaukee, Waukesha, and Washington County). Packages start at $50, with galleries delivered within 3-5 business days.
+
+EditGenlx photographs youth and amateur sports such as softball, baseball, football, basketball, and lacrosse, plus team and community events, then delivers a private online gallery to each client. EditGenlx is a one-person operation: clients work directly with the photographer from booking through delivery, with no studio team or hand-offs.
+
+## Service area
+- Based in West Bend, WI
+- Serves clients within ~50 miles of West Bend, with no travel surcharge inside that radius
+- Counties covered: Washington, Ozaukee, Waukesha, Milwaukee, Fond du Lac, Sheboygan, Dodge
+- Cities covered (each has its own page at https://editgenlx.com/sports-photographer/<city>-wi): West Bend, Hartford, Germantown, Jackson, Slinger, Kewaskum, Richfield, Cedarburg, Grafton, Mequon, Port Washington, Saukville, Waukesha, Menomonee Falls, Sussex, Brookfield, Pewaukee, Oconomowoc, Milwaukee, Wauwatosa, West Allis, Fond du Lac, Sheboygan, Plymouth, Beaver Dam
+- Full index of cities and counties: https://editgenlx.com/service-area
+
+## Sports photographed
+Each sport has a page at https://editgenlx.com/sports/<sport>-photography describing how it is shot and what a booking covers:
+- Baseball, softball, football, basketball, lacrosse, soccer, volleyball, wrestling, hockey, track & field
+- Other field and court sports on request
+- Index: https://editgenlx.com/sports
+
+## Kinds of booking
+Each has a page at https://editgenlx.com/services/<service>:
+- Game day action coverage — live action from a single game
+- Youth sports photography — club, rec, and travel teams
+- High school sports photography — varsity and JV, senior and recruiting frames
+- Team & individual photos — posed team photo plus player portraits, on location
+- League photo day — one photographer through a whole league in one day
+- Tournament coverage — multi-game weekend blocks, bracket changes handled on site
+- Senior night & banquets — ceremonies, awards, and the room
+- Community event photography — fundraisers, festivals, camps, clinics
+- Index: https://editgenlx.com/services
+
+## Packages & pricing
+There are six packages, in two tiers of three. Team packages cover the whole roster; individual-athlete packages build the shoot around one player. The pricing section and the booking form show one tier at a time.
+
+Team coverage:
+- Team Starter ($65): 90 minutes of game coverage, 10 digital photo downloads, full team coverage, standard 5-day delivery
+- Pro Package ($95): full game coverage, full gallery download, full team coverage, priority 3-day delivery
+- Elite Package ($195): guaranteed multi-game coverage for up to 3 pool-play/bracket games, full tournament gallery download, full team coverage, delivery 3 days after the last game
+
+Individual athlete coverage:
+- Athlete Starter ($50): 90 minutes of game coverage, 10 digital photo downloads, single athlete focus, standard 5-day delivery
+- Athlete Package ($65): full game coverage, full gallery download, single athlete focus, priority 3-day delivery
+- Athlete Elite ($120): guaranteed multi-game coverage for up to 3 pool-play/bracket games, full tournament gallery download, single athlete focus, delivery 3 days after the last game
+
+All packages include high-resolution digital downloads through a private online gallery. Full-game coverage comes with the Pro Package and Athlete Package; the Starter packages cover a 90-minute window, and the Elite packages cover up to three tournament games.
+
+## How booking works
+1. Submit a booking request at https://editgenlx.com/booking with event details and a preferred package.
+2. EditGenlx follows up by email to confirm the date, location, and payment.
+3. EditGenlx photographs the event.
+
+## How clients get their photos
+After a shoot, EditGenlx emails the client a private gallery link and PIN from no-reply@editgenlx.com. The client can either unlock downloads for that session only, or claim the gallery permanently by entering the PIN and setting a password. No separate account signup required. Once claimed, the gallery is reachable from any device by logging in. Public/featured galleries can also be browsed anytime at https://editgenlx.com/galleries.
+
+## Frequently asked questions
+Q: What areas does EditGenlx serve?
+A: EditGenlx is based in West Bend, Wisconsin and serves clients within about 50 miles, including Milwaukee, Waukesha, and Washington County.
+
+Q: Is EditGenlx a studio or a single photographer?
+A: EditGenlx is a one-person operation. Clients work directly with the photographer from booking through delivery. There is no studio team and no hand-offs.
+
+Q: What sports and events does EditGenlx photograph?
+A: EditGenlx photographs softball, baseball, football, basketball, lacrosse, and other youth and amateur team sports, plus community and team events, in and around West Bend, WI.
+
+Q: How much do EditGenlx sessions cost?
+A: There are six packages in two tiers. Team packages run $65 to $195; individual-athlete packages run $50 to $120. Priority 3-day delivery comes with the Pro Package ($95) and Athlete Package ($65).
+
+Q: How do I book a session with EditGenlx?
+A: Submit a request at https://editgenlx.com/booking with your event details and preferred package. EditGenlx follows up by email to confirm your date, location, and payment.
+
+Q: How does payment work with EditGenlx?
+A: After a booking request is submitted, EditGenlx follows up by email to confirm the date, location, and payment details directly with the client.
+
+Q: How do I get my photos after an EditGenlx shoot?
+A: EditGenlx emails a private gallery link and PIN from no-reply@editgenlx.com. Entering the PIN unlocks browsing and downloads; setting a password at the same time claims the gallery permanently without a separate account signup.
+
+Q: How long does EditGenlx take to deliver a gallery?
+A: EditGenlx delivers galleries within 5 business days standard, or within 3 business days with the Elite package.
+
+Q: Does EditGenlx include full-resolution digital files?
+A: Yes. Every EditGenlx package includes high-resolution digital downloads through a private online gallery.
+
+Q: Can I browse EditGenlx galleries without a private link?
+A: Yes. Public and featured galleries can be browsed anytime at https://editgenlx.com/galleries. Private client galleries require the emailed link and PIN.
+
+## Key pages
+- [Home](https://editgenlx.com/): Overview of EditGenlx's sports and event photography services
+- [About](https://editgenlx.com/about): Background on the photographer and how sessions work
+- [Browse public galleries](https://editgenlx.com/galleries): Featured client galleries open for public viewing
+- [FAQ](https://editgenlx.com/faq): Common questions about booking, delivery, and gallery access
+- [Service area](https://editgenlx.com/service-area): Every city and county within EditGenlx's 50-mile radius, grouped by county
+- [Sports we photograph](https://editgenlx.com/sports): Sport-by-sport pages on how each one is covered
+- [Services](https://editgenlx.com/services): Photo days, tournaments, senior nights, community events, and game-day coverage
+- [Book a session](https://editgenlx.com/booking): Package pricing, availability calendar, booking request form, and photo download bundles
